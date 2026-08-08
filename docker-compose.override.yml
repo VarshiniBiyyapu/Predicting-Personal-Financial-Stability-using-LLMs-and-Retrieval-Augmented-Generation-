@@ -1,0 +1,29 @@
+version: "3.9"
+# ============================================================
+# docker-compose.override.yml — Development overrides
+# Auto-loaded by docker-compose in development
+# Adds hot-reload volumes and debug settings
+# ============================================================
+
+services:
+  backend:
+    volumes:
+      - ./backend:/app
+      - /app/venv          # keep venv inside container
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend.dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # keep node_modules inside container
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    command: npm run dev -- --host 0.0.0.0 --port 3000
+    ports:
+      - "3000:3000"
